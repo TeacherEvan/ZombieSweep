@@ -36,10 +36,7 @@ export function throwNewspaper(scene: GameScene, direction: 'left' | 'right'): v
   scene.newspaperSprites.add(sprite);
 }
 
-export function meleeAttack(
-  scene: GameScene,
-  source: 'driver' | 'rival' = 'driver'
-): void {
+export function meleeAttack(scene: GameScene, source: 'driver' | 'rival' = 'driver'): void {
   const damage = scene.player.meleeWeapon.attack();
   const range = scene.player.meleeWeapon.range * 32;
 
@@ -185,10 +182,7 @@ export function applyKnockback(
   sprite.setData('staggerUntil', scene.time.now + staggerMs);
 }
 
-export function isZombieStaggered(
-  scene: GameScene,
-  sprite: Phaser.Physics.Arcade.Sprite
-): boolean {
+export function isZombieStaggered(scene: GameScene, sprite: Phaser.Physics.Arcade.Sprite): boolean {
   const until = sprite.getData('staggerUntil') as number | undefined;
   return typeof until === 'number' && scene.time.now < until;
 }

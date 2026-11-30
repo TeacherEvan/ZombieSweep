@@ -5,11 +5,7 @@ import type { ZombieType } from '../../entities/Zombie';
 import { mergeCoopRuntimeState, setCoopRuntimeState } from '../../network/runtime';
 import type { GameScene } from '../GameScene';
 import type { CombatAlertTone, CombatEncounter } from '../combat-authorship';
-import {
-  getEliteProfile,
-  getRouteEncounter,
-  getRouteEventThreshold,
-} from '../combat-authorship';
+import { getEliteProfile, getRouteEncounter, getRouteEventThreshold } from '../combat-authorship';
 
 export function maybeTriggerRouteEncounter(scene: GameScene, completedDeliveries: number): void {
   if (scene.subscriberTotal <= 0) return;

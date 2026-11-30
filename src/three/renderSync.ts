@@ -38,11 +38,19 @@ export function initRender3DLayer(scene: GameScene): void {
     scene.cameras.main.setBackgroundColor?.('rgba(0,0,0,0)');
     const threeScene = scene.render3d.getScene();
     if (threeScene) {
-      scene.envBridge = createEnvironmentBridge(threeScene, scene.render3d.getConfig(), reducedMotion);
+      scene.envBridge = createEnvironmentBridge(
+        threeScene,
+        scene.render3d.getConfig(),
+        reducedMotion
+      );
       scene.envBridge.create();
       scene.envBridge.setEnabled(true);
 
-      scene.effectsBridge = createEffectsBridge(threeScene, scene.render3d.getConfig(), reducedMotion);
+      scene.effectsBridge = createEffectsBridge(
+        threeScene,
+        scene.render3d.getConfig(),
+        reducedMotion
+      );
       scene.effectsBridge.create();
       scene.effectsBridge.setEnabled(true);
 

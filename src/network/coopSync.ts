@@ -1,16 +1,11 @@
 import Phaser from 'phaser';
 import { TARGET_LABEL } from '../config/constants';
-import { createPickup } from '../entities/Pickup';
+import type { createPickup } from '../entities/Pickup';
 import type { Zombie } from '../entities/Zombie';
 import { BC } from '../ui/broadcast-styles';
 import { fadeToScene } from '../utils/animations';
 import type { GameScene, ZombieRenderState } from '../scenes/GameScene';
-import type {
-  DriverSnapshot,
-  GunnerAction,
-  GunnerActionType,
-  ServerMessage,
-} from './protocol';
+import type { DriverSnapshot, GunnerAction, GunnerActionType, ServerMessage } from './protocol';
 import { cycleTargetId, resolveTargetId } from './coop-targeting';
 import { setCoopSession, setCoopRuntimeState, mergeCoopRuntimeState } from './runtime';
 

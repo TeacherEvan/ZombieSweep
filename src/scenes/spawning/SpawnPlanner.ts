@@ -1,7 +1,11 @@
 import type { Citizen } from '../../entities/Citizen';
-import { createArmedSurvivalist, createFriendlyNeighbor, createPanickedRunner } from '../../entities/Citizen';
+import {
+  createArmedSurvivalist,
+  createFriendlyNeighbor,
+  createPanickedRunner,
+} from '../../entities/Citizen';
 import { NpcFaction, NpcState } from '../../entities/Npc';
-import { Difficulty } from '../../config/difficulty';
+import type { Difficulty } from '../../config/difficulty';
 import { getZombieWaveSettings } from '../arcade-rules';
 
 export function getNpcSpawnOffset(spawnZone: string): number {

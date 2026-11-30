@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import type { Zombie } from '../../entities/Zombie';
 import { ZombieType } from '../../entities/Zombie';
 import { scoreRivalKill } from '../../network/versus-rules';
@@ -131,14 +131,7 @@ export function checkDelivery(scene: GameScene, npSprite: Phaser.Physics.Arcade.
           headlineDelivery();
         } else {
           scene.scoreManager.porchDelivery();
-          floatingText(
-            scene,
-            houseSprite.x,
-            houseSprite.y - 20,
-            'DELIVERED',
-            BC.css.GREEN,
-            '14px'
-          );
+          floatingText(scene, houseSprite.x, houseSprite.y - 20, 'DELIVERED', BC.css.GREEN, '14px');
         }
       } else {
         const breakable = house.breakables[0];
