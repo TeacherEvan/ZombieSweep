@@ -91,87 +91,87 @@ import { PlayerBridge, type PlayerSourceItem } from '../three/bridges/PlayerBrid
 import { ZombieBridge } from '../three/bridges/ZombieBridge';
 import { CitizenBridge } from '../three/bridges/CitizenBridge';
 
-interface PlayerSprite extends Phaser.Physics.Arcade.Sprite {
+export interface PlayerSprite extends Phaser.Physics.Arcade.Sprite {
   paperCount: number;
   meleeWeapon: MeleeWeapon;
   rangedWeapon: RangedWeapon;
 }
 
-interface HousePlacement {
+export interface HousePlacement {
   house: ReturnType<typeof generateRoute>['houses'][number];
   sprite: Phaser.Physics.Arcade.Sprite;
 }
 
-interface ZombieRenderState {
+export interface ZombieRenderState {
   elite: boolean;
   eliteLabel?: string;
   id: number;
 }
 
 export class GameScene extends Phaser.Scene {
-  private gameState!: GameState;
-  private scoreManager!: ScoreManager;
-  private dayManager!: DayManager;
-  private mapConfig!: MapConfig;
-  private route!: Route;
-  private hud!: HUD;
-  private pauseMenu!: PauseMenu;
-  private touchControls?: TouchControls;
+  gameState!: GameState;
+  scoreManager!: ScoreManager;
+  dayManager!: DayManager;
+  mapConfig!: MapConfig;
+  route!: Route;
+  hud!: HUD;
+  pauseMenu!: PauseMenu;
+  touchControls?: TouchControls;
 
-  private player!: PlayerSprite;
-  private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
-  private wasd!: Record<string, Phaser.Input.Keyboard.Key>;
-  private keys!: Record<string, Phaser.Input.Keyboard.Key>;
+  player!: PlayerSprite;
+  cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
+  wasd!: Record<string, Phaser.Input.Keyboard.Key>;
+  keys!: Record<string, Phaser.Input.Keyboard.Key>;
 
-  private zombieSprites!: Phaser.Physics.Arcade.Group;
-  private newspaperSprites!: Phaser.Physics.Arcade.Group;
-  private houseSprites: HousePlacement[] = [];
-  private citizenSprites!: Phaser.Physics.Arcade.Group;
-  private hazardSprites!: Phaser.Physics.Arcade.StaticGroup;
-  private pickupSprites!: Phaser.Physics.Arcade.StaticGroup;
+  zombieSprites!: Phaser.Physics.Arcade.Group;
+  newspaperSprites!: Phaser.Physics.Arcade.Group;
+  houseSprites: HousePlacement[] = [];
+  citizenSprites!: Phaser.Physics.Arcade.Group;
+  hazardSprites!: Phaser.Physics.Arcade.StaticGroup;
+  pickupSprites!: Phaser.Physics.Arcade.StaticGroup;
 
-  private scrollSpeed = 0;
-  private deliveredCount = 0;
-  private controlProfile!: ReturnType<typeof getVehicleControlProfile>;
-  private worldY = 0;
-  private deliveries: boolean[] = [];
-  private transitioning = false;
-  private invulnerable = false;
-  private zombieKillCount = 0;
-  private lastTickerKillCount = 0;
+  scrollSpeed = 0;
+  deliveredCount = 0;
+  controlProfile!: ReturnType<typeof getVehicleControlProfile>;
+  worldY = 0;
+  deliveries: boolean[] = [];
+  transitioning = false;
+  invulnerable = false;
+  zombieKillCount = 0;
+  lastTickerKillCount = 0;
 
   /** Optional 3D environment layer. Null unless FEATURE_FLAGS.render3d is on. */
-  private render3d: Render3DManager | null = null;
-  private envBridge = null as ReturnType<typeof createEnvironmentBridge> | null;
-  private effectsBridge = null as ReturnType<typeof createEffectsBridge> | null;
-  private playerBridge: PlayerBridge | null = null;
-  private zombieBridge: ZombieBridge | null = null;
-  private citizenBridge: CitizenBridge | null = null;
-  private comboTracker!: ComboTracker;
+  render3d: Render3DManager | null = null;
+  envBridge = null as ReturnType<typeof createEnvironmentBridge> | null;
+  effectsBridge = null as ReturnType<typeof createEffectsBridge> | null;
+  playerBridge: PlayerBridge | null = null;
+  zombieBridge: ZombieBridge | null = null;
+  citizenBridge: CitizenBridge | null = null;
+  comboTracker!: ComboTracker;
   /** Buffered kill events for the current frame (drained into the effects bridge). */
-  private pendingKillEvents: KillEvent[] = [];
-  private pendingAcidEvents: AcidEvent[] = [];
+  pendingKillEvents: KillEvent[] = [];
+  pendingAcidEvents: AcidEvent[] = [];
   /** Current combo tier captured at the last kill (0 = no combo). */
-  private lastComboTier = 0;
-  private subscriberTotal = 0;
-  private viewportContext = resolveBroadcastViewportContext(960, 540, false);
-  private nextZombieId = 1;
-  private nextPickupId = 1;
-  private nextSurgeKillThreshold = 0;
-  private coopRuntime: CoopRuntimeState | null = null;
-  private coopSession: MultiplayerSession | null = null;
-  private unsubscribeCoopMessage?: () => void;
-  private unsubscribeCoopClose?: () => void;
-  private lastSnapshotSentAt = 0;
-  private selectedTargetId: number | null = null;
-  private gunnerTargetText?: Phaser.GameObjects.Text;
-  private gunnerReticle?: Phaser.GameObjects.Graphics;
-  private nextRouteEncounterIndex = 0;
-  private lastPickupDropKillCount = -999;
-  private lastEliteAnnouncementAt = -9999;
-  private versusDriverScore = 0;
-  private versusRivalScore = 0;
-  private versusScoreText?: Phaser.GameObjects.Text;
+  lastComboTier = 0;
+  subscriberTotal = 0;
+  viewportContext = resolveBroadcastViewportContext(960, 540, false);
+  nextZombieId = 1;
+  nextPickupId = 1;
+  nextSurgeKillThreshold = 0;
+  coopRuntime: CoopRuntimeState | null = null;
+  coopSession: MultiplayerSession | null = null;
+  unsubscribeCoopMessage?: () => void;
+  unsubscribeCoopClose?: () => void;
+  lastSnapshotSentAt = 0;
+  selectedTargetId: number | null = null;
+  gunnerTargetText?: Phaser.GameObjects.Text;
+  gunnerReticle?: Phaser.GameObjects.Graphics;
+  nextRouteEncounterIndex = 0;
+  lastPickupDropKillCount = -999;
+  lastEliteAnnouncementAt = -9999;
+  versusDriverScore = 0;
+  versusRivalScore = 0;
+  versusScoreText?: Phaser.GameObjects.Text;
 
   constructor() {
     super({ key: 'GameScene' });
@@ -777,7 +777,7 @@ export class GameScene extends Phaser.Scene {
     this.render3d = null;
   }
 
-  private throwNewspaper(direction: 'left' | 'right'): void {
+  throwNewspaper(direction: 'left' | 'right'): void {
     this.player.paperCount--;
     this.gameState.liveThrows++;
     const isSunday = this.dayManager.isSunday(this.gameState.day);
@@ -790,7 +790,7 @@ export class GameScene extends Phaser.Scene {
     this.newspaperSprites.add(sprite);
   }
 
-  private meleeAttack(source: 'driver' | 'rival' = 'driver'): void {
+  meleeAttack(source: 'driver' | 'rival' = 'driver'): void {
     const damage = this.player.meleeWeapon.attack();
     const range = this.player.meleeWeapon.range * 32;
 
@@ -814,7 +814,7 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  private rangedAttack(targetId?: number | null, source: 'driver' | 'rival' = 'driver'): void {
+  rangedAttack(targetId?: number | null, source: 'driver' | 'rival' = 'driver'): void {
     const damage = this.player.rangedWeapon.fire();
     if (damage === 0) return;
 
@@ -860,7 +860,7 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private awardZombieKill(
+  awardZombieKill(
     zombie: Zombie,
     sprite: Phaser.Physics.Arcade.Sprite,
     source: 'driver' | 'rival' = 'driver'
@@ -948,7 +948,7 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private checkDelivery(npSprite: Phaser.Physics.Arcade.Sprite): void {
+  checkDelivery(npSprite: Phaser.Physics.Arcade.Sprite): void {
     // Check if newspaper landed near a house
     let hit = false;
     for (let i = 0; i < this.houseSprites.length; i++) {
@@ -1022,7 +1022,7 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private onNewspaperHitCitizen(
+  onNewspaperHitCitizen(
     paperObj: Phaser.Types.Physics.Arcade.GameObjectWithBody,
     citizenObj: Phaser.Types.Physics.Arcade.GameObjectWithBody
   ): void {
@@ -1068,7 +1068,7 @@ export class GameScene extends Phaser.Scene {
     paperSprite.destroy();
   }
 
-  private onCitizenContact(
+  onCitizenContact(
     _player: Phaser.Types.Physics.Arcade.GameObjectWithBody,
     citizenObj: Phaser.Types.Physics.Arcade.GameObjectWithBody
   ): void {
@@ -1094,7 +1094,7 @@ export class GameScene extends Phaser.Scene {
     floatingText(this, citizenSprite.x, citizenSprite.y - 18, 'HIT!', BC.css.RED, '14px');
   }
 
-  private onPickup(
+  onPickup(
     _player: Phaser.Types.Physics.Arcade.GameObjectWithBody,
     pickupObj: Phaser.Types.Physics.Arcade.GameObjectWithBody
   ): void {
@@ -1121,7 +1121,7 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private onHazardHit(): void {
+  onHazardHit(): void {
     if (this.invulnerable) return;
     const stability = VEHICLE_STATS[this.gameState.vehicle].stability;
     this.startInvulnerability(stability);
@@ -1140,7 +1140,7 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private onZombieContact(
+  onZombieContact(
     _player: Phaser.Types.Physics.Arcade.GameObjectWithBody,
     zombieObj: Phaser.Types.Physics.Arcade.GameObjectWithBody
   ): void {
@@ -1173,7 +1173,7 @@ export class GameScene extends Phaser.Scene {
    * contact cannot drain all lives in consecutive overlap frames. The window
    * scales with vehicle stability (flimsier rides stay vulnerable longer).
    */
-  private startInvulnerability(stability: number): void {
+  startInvulnerability(stability: number): void {
     this.invulnerable = true;
     this.player.setAlpha(0.5);
     this.time.delayedCall(900 + (3 - stability) * 250, () => {
@@ -1184,7 +1184,7 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  private onNewspaperHitZombie(
+  onNewspaperHitZombie(
     npObj: Phaser.Types.Physics.Arcade.GameObjectWithBody,
     zombieObj: Phaser.Types.Physics.Arcade.GameObjectWithBody
   ): void {
@@ -1207,7 +1207,7 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private spawnHouses(): void {
+  spawnHouses(): void {
     const leftX = 48 + this.mapConfig.streetWidth * 2;
     const rightX = 912 - this.mapConfig.streetWidth * 2;
     const houseSpacing = 20 + (5 - this.mapConfig.houseSeparation) * 1.5;
@@ -1221,7 +1221,7 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  private spawnCitizens(): void {
+  spawnCitizens(): void {
     this.route.houses.forEach((house, i) => {
       if (i % 2 !== 0 && i % 3 !== 0) return;
 
@@ -1265,7 +1265,7 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  private spawnHazards(): void {
+  spawnHazards(): void {
     this.route.hazards.forEach((hazard, i) => {
       const x = 300 + ((i * 67) % 360);
       const y = 100 + i * 60;
@@ -1275,7 +1275,7 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  private spawnPickups(): void {
+  spawnPickups(): void {
     this.route.pickups.forEach((pickup, i) => {
       const x = 250 + ((i * 130) % 460);
       const y = 150 + i * 80;
@@ -1283,7 +1283,7 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  private spawnRouteNpcs(): void {
+  spawnRouteNpcs(): void {
     this.route.npcSpawns.forEach((plan, i) => {
       const placement = this.houseSprites[i % this.houseSprites.length];
       const houseSprite = placement.sprite;
@@ -1336,7 +1336,7 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  private getNpcSpawnPosition(
+  getNpcSpawnPosition(
     spawnZone: string,
     houseX: number,
     houseY: number,
@@ -1355,7 +1355,7 @@ export class GameScene extends Phaser.Scene {
     return { x, y };
   }
 
-  private getNpcSpawnOffset(spawnZone: string): number {
+  getNpcSpawnOffset(spawnZone: string): number {
     switch (spawnZone) {
       case 'BackPorch':
         return 62;
@@ -1373,7 +1373,7 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private createCitizenFromPlan(
+  createCitizenFromPlan(
     faction: NpcFaction,
     state: NpcState,
     x: number,
@@ -1398,7 +1398,7 @@ export class GameScene extends Phaser.Scene {
     return createFriendlyNeighbor(x, y);
   }
 
-  private spawnZombieWave(): void {
+  spawnZombieWave(): void {
     const { count, eliteChance } = this.getCurrentWaveSettings();
     for (let i = 0; i < count; i++) {
       const x = Phaser.Math.Between(150, 810);
@@ -1410,7 +1410,7 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private scheduleZombieWave(): void {
+  scheduleZombieWave(): void {
     if (this.transitioning) return;
     const { interval } = this.getCurrentWaveSettings();
     this.time.delayedCall(interval, () => {
@@ -1420,7 +1420,7 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  private getCurrentWaveSettings() {
+  getCurrentWaveSettings() {
     return getZombieWaveSettings(
       this.gameState.day,
       this.gameState.difficulty,
@@ -1430,7 +1430,7 @@ export class GameScene extends Phaser.Scene {
     );
   }
 
-  private spawnZombieSprite(
+  spawnZombieSprite(
     type: ZombieType,
     x: number,
     y: number,
@@ -1495,7 +1495,7 @@ export class GameScene extends Phaser.Scene {
     return sprite;
   }
 
-  private spawnPickupSprite(
+  spawnPickupSprite(
     pickup: PickupType,
     x: number,
     y: number,
@@ -1517,7 +1517,7 @@ export class GameScene extends Phaser.Scene {
     return sprite;
   }
 
-  private trySpawnKillDrop(x: number, y: number, elite: boolean): void {
+  trySpawnKillDrop(x: number, y: number, elite: boolean): void {
     const { pickupDropChance } = this.getCurrentWaveSettings();
     const pickupType = resolveCombatPickupDrop({
       activePickupCount: this.pickupSprites.countActive(true),
@@ -1538,7 +1538,7 @@ export class GameScene extends Phaser.Scene {
     this.spawnPickupSprite(pickupType, x, y);
   }
 
-  private triggerBloodRush(): void {
+  triggerBloodRush(): void {
     const encounter = getSurgeEncounter(
       this.gameState.day,
       this.gameState.difficulty,
@@ -1548,7 +1548,7 @@ export class GameScene extends Phaser.Scene {
     this.launchEncounter(encounter);
   }
 
-  private spawnGoreBurst(x: number, y: number, intensity: number): void {
+  spawnGoreBurst(x: number, y: number, intensity: number): void {
     const chunkCount = Math.round(5 * intensity);
     for (let i = 0; i < chunkCount; i++) {
       const chunk = this.add.circle(x, y, Phaser.Math.Between(2, 4), BC.RED, 0.85);
@@ -1568,24 +1568,24 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private isGunnerRole(): boolean {
+  isGunnerRole(): boolean {
     return this.coopRuntime?.enabled === true && this.coopRuntime.role === 'gunner';
   }
 
-  private isDriverRole(): boolean {
+  isDriverRole(): boolean {
     return this.coopRuntime?.enabled === true && this.coopRuntime.role === 'driver';
   }
 
-  private isVersusMode(): boolean {
+  isVersusMode(): boolean {
     return this.coopRuntime?.enabled === true && this.coopRuntime.mode === 'versus';
   }
 
-  private driverOwnsCombat(): boolean {
+  driverOwnsCombat(): boolean {
     if (this.isVersusMode()) return true;
     return !this.isDriverRole() || this.coopRuntime?.peerConnected !== true;
   }
 
-  private bindCoopSession(): void {
+  bindCoopSession(): void {
     if (!this.coopSession) return;
     this.unsubscribeCoopMessage?.();
     this.unsubscribeCoopClose?.();
@@ -1599,7 +1599,7 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  private handleCoopMessage(message: ServerMessage): void {
+  handleCoopMessage(message: ServerMessage): void {
     switch (message.type) {
       case 'gunner-action':
         if (!this.isDriverRole()) return;
@@ -1645,7 +1645,7 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private handleGunnerAction(action: GunnerAction): void {
+  handleGunnerAction(action: GunnerAction): void {
     const source: 'driver' | 'rival' = this.isVersusMode() ? 'rival' : 'driver';
     switch (action.type) {
       case 'melee':
@@ -1667,7 +1667,7 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private updateGunnerControls(): void {
+  updateGunnerControls(): void {
     const previousTarget =
       (this.cursors?.left && Phaser.Input.Keyboard.JustDown(this.cursors.left)) ||
       (this.cursors?.up && Phaser.Input.Keyboard.JustDown(this.cursors.up)) ||
@@ -1716,7 +1716,7 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private pushDriverSnapshot(): void {
+  pushDriverSnapshot(): void {
     const snapshot: DriverSnapshot = {
       mode: this.isVersusMode() ? 'versus' : 'coop',
       player: {
@@ -1766,7 +1766,7 @@ export class GameScene extends Phaser.Scene {
     this.coopSession?.send({ type: 'driver-snapshot', snapshot });
   }
 
-  private applyDriverSnapshot(snapshot: DriverSnapshot): void {
+  applyDriverSnapshot(snapshot: DriverSnapshot): void {
     if (this.coopRuntime && this.coopRuntime.mode !== snapshot.mode) {
       this.coopRuntime = {
         ...this.coopRuntime,
@@ -1870,7 +1870,7 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  private sendGunnerAction(type: GunnerActionType): void {
+  sendGunnerAction(type: GunnerActionType): void {
     this.coopSession?.send({
       type: 'gunner-action',
       action: {
@@ -1880,7 +1880,7 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  private cycleGunnerTarget(direction: 'next' | 'previous'): void {
+  cycleGunnerTarget(direction: 'next' | 'previous'): void {
     const targets = this.zombieSprites.getChildren().flatMap(obj => {
       const sprite = obj as Phaser.Physics.Arcade.Sprite;
       const renderState = sprite.getData('zombieRenderState') as ZombieRenderState | undefined;
@@ -1892,7 +1892,7 @@ export class GameScene extends Phaser.Scene {
     this.updateGunnerTargetIndicator();
   }
 
-  private findZombieSpriteById(id: number): Phaser.Physics.Arcade.Sprite | null {
+  findZombieSpriteById(id: number): Phaser.Physics.Arcade.Sprite | null {
     for (const obj of this.zombieSprites.getChildren()) {
       const sprite = obj as Phaser.Physics.Arcade.Sprite;
       const renderState = sprite.getData('zombieRenderState') as ZombieRenderState | undefined;
@@ -1911,7 +1911,7 @@ export class GameScene extends Phaser.Scene {
    * enemies being shoved back and briefly unable to re-home. Elites shrug off
    * most of the impulse (they are bigger/heavier), scaled by elite scale.
    */
-  private applyKnockback(sprite: Phaser.Physics.Arcade.Sprite, knockback: number): void {
+  applyKnockback(sprite: Phaser.Physics.Arcade.Sprite, knockback: number): void {
     if (knockback <= 0) return;
     const body = sprite.body as Phaser.Physics.Arcade.Body;
     if (!body) return;
@@ -1927,12 +1927,12 @@ export class GameScene extends Phaser.Scene {
     sprite.setData('staggerUntil', this.time.now + staggerMs);
   }
 
-  private isZombieStaggered(sprite: Phaser.Physics.Arcade.Sprite): boolean {
+  isZombieStaggered(sprite: Phaser.Physics.Arcade.Sprite): boolean {
     const until = sprite.getData('staggerUntil') as number | undefined;
     return typeof until === 'number' && this.time.now < until;
   }
 
-  private updateGunnerTargetIndicator(): void {
+  updateGunnerTargetIndicator(): void {
     if (!this.isGunnerRole()) return;
 
     const targetSprite =
@@ -1982,7 +1982,7 @@ export class GameScene extends Phaser.Scene {
     );
   }
 
-  private maybeTriggerRouteEncounter(completedDeliveries: number): void {
+  maybeTriggerRouteEncounter(completedDeliveries: number): void {
     if (this.subscriberTotal <= 0) return;
 
     const threshold = getRouteEventThreshold(this.nextRouteEncounterIndex);
@@ -2000,7 +2000,7 @@ export class GameScene extends Phaser.Scene {
     this.launchEncounter(encounter);
   }
 
-  private launchEncounter(encounter: CombatEncounter): void {
+  launchEncounter(encounter: CombatEncounter): void {
     this.hud.setCombatAlert(encounter.alert, encounter.tone, 2200);
     floatingText(
       this,
@@ -2016,7 +2016,7 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  private spawnEncounterGroup(group: CombatEncounter['groups'][number]): void {
+  spawnEncounterGroup(group: CombatEncounter['groups'][number]): void {
     const lanePositions =
       group.spread === 'wide'
         ? [180, 320, 480, 640, 780]
@@ -2031,7 +2031,7 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private maybeAnnounceElite(type: ZombieType): void {
+  maybeAnnounceElite(type: ZombieType): void {
     if (this.time.now - this.lastEliteAnnouncementAt < 1400) return;
 
     this.lastEliteAnnouncementAt = this.time.now;
@@ -2039,7 +2039,7 @@ export class GameScene extends Phaser.Scene {
     this.hud.setCombatAlert(`${profile.label.toUpperCase()} INBOUND`, profile.tone, 1600);
   }
 
-  private getAlertColor(tone: CombatAlertTone): string {
+  getAlertColor(tone: CombatAlertTone): string {
     switch (tone) {
       case 'success':
         return BC.css.GREEN_BRIGHT;
@@ -2051,7 +2051,7 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private updateVersusScoreboard(): void {
+  updateVersusScoreboard(): void {
     if (!this.isVersusMode() || !this.versusScoreText) return;
 
     this.versusDriverScore = this.gameState.score;
@@ -2060,7 +2060,7 @@ export class GameScene extends Phaser.Scene {
     );
   }
 
-  private finishVersusMatch(reason: VersusMatchReason): void {
+  finishVersusMatch(reason: VersusMatchReason): void {
     const result = createVersusMatchResult(this.gameState.score, this.versusRivalScore, reason);
     mergeCoopRuntimeState(this.registry, {
       phase: 'linked',
@@ -2075,7 +2075,7 @@ export class GameScene extends Phaser.Scene {
     fadeToScene(this, 'GameOverScene', { versusResult: result });
   }
 
-  private handleCoopDisconnect(reason: string): void {
+  handleCoopDisconnect(reason: string): void {
     if (this.isGunnerRole()) {
       mergeCoopRuntimeState(this.registry, {
         peerConnected: false,
@@ -2111,7 +2111,7 @@ export class GameScene extends Phaser.Scene {
     );
   }
 
-  private endRoute(): void {
+  endRoute(): void {
     if (this.isVersusMode()) {
       this.finishVersusMatch('route-complete');
       return;
